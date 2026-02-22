@@ -19,7 +19,7 @@ async function nextMessageKey(CK) {
   return { MK, nextCK };
 }
 
-export async function aliceReceive(state, message, storageKey) {
+export async function aliceReceive(state, message, storageKey,conversationId) {
   await sodium.ready;
 
   const { header, body } = message;
@@ -45,11 +45,11 @@ export async function aliceReceive(state, message, storageKey) {
 
   const skippedMK = trySkippedKey(state, dhPubBase64, msgNum);
   if (skippedMK) {
-    const plaintext = decryptWithMK(skippedMK, body);
+    const plaintext =  await decryptWithMK(skippedMK, body);
 
     state.usedMessageKeys.add(replayKey);
     state.pendingDH = true; // receiving counts as a turn change
-    persistRatchetState(state, storageKey);
+await persistRatchetState(conversationId, state, storageKey)
 
     return plaintext;
   }
@@ -79,7 +79,7 @@ export async function aliceReceive(state, message, storageKey) {
     state.DHr = senderDh;
     state.pendingDH = true;
 
-    persistRatchetState(state, storageKey);
+await persistRatchetState(conversationId, state, storageKey)
   }
 
   /* -------------------------------------------------- */
@@ -98,7 +98,7 @@ export async function aliceReceive(state, message, storageKey) {
     state.Nr += 1;
   }
 
-  persistRatchetState(state, storageKey);
+await persistRatchetState(conversationId, state, storageKey)
 
   /* -------------------------------------------------- */
   /* 5. Decrypt current message                         */
@@ -112,7 +112,7 @@ export async function aliceReceive(state, message, storageKey) {
   state.usedMessageKeys.add(replayKey);
  state.pendingDH = true; // receiving always triggers next-send DH
 
-  persistRatchetState(state, storageKey);
+await persistRatchetState(conversationId, state, storageKey)
 
   return plaintext;
 }

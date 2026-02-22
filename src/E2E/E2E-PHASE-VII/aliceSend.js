@@ -12,7 +12,7 @@ async function nextMessageKey(CK) {
   return { MK, nextCK };
 }
 
-export async function aliceSend(state, plaintext, storageKey) {
+export async function aliceSend(state, plaintext, storageKey,conversationId) {
   await sodium.ready;
 
   /* -------------------------------------------------- */
@@ -45,9 +45,7 @@ export async function aliceSend(state, plaintext, storageKey) {
   /* -------------------------------------------------- */
   /* 3. Persist BEFORE sending (crash safety)          */
   /* -------------------------------------------------- */
-
-  persistRatchetState(state, storageKey);
-
+await persistRatchetState(conversationId, state, storageKey)
   /* -------------------------------------------------- */
   /* 4. Send message                                  */
   /* -------------------------------------------------- */

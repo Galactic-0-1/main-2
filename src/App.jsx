@@ -33,14 +33,14 @@ import "./App.css";
 function App() {
   const [count, setCount] = useState(0);
   const [data, setData] = useState(null);
-  const { isAuthenticated, storageKey } = useAuth();
+  const { isAuthenticated, storageKey,userId ,deviceId} = useAuth();
   console.log(isAuthenticated);
   console.log(storageKey);
-  async function name() {
-     const data2 = await fetchKeyBundlename("b9305adb-84da-41c8-b7d7-042103e1810c")
-     console.log(data2)
-  }
- name()
+//   async function name() {
+//      const data2 = await fetchKeyBundlename("b9305adb-84da-41c8-b7d7-042103e1810c")
+//      console.log(data2)
+//   }
+//  name()
   useEffect(() => {
     console.log("running 1");
     if (!isAuthenticated) return;
@@ -48,8 +48,8 @@ function App() {
     if (!storageKey) return;
     console.log("running 3");
     console.log(storageKey);
-    bootstrapKeys(storageKey);
-  }, [isAuthenticated, storageKey]);
+    bootstrapKeys(storageKey,userId,deviceId);
+  }, [isAuthenticated, storageKey,userId,deviceId]);
 
   
   // after app start
@@ -154,7 +154,6 @@ function App() {
     <Routes>
       <Route path="/" element={<EmailLogin />} />
       <Route path="/Otp" element={<OtpVerify />} />
-      <Route path="/CreatePassphrase" element={<CreatePassphrase />} />
       <Route path="/confirm-passphrase" element={<ConfirmPassphrase />} />
       <Route path="/ok" element={<UnlockPassphrase />} />
       <Route path="/ld" element={<ListDevices />} />

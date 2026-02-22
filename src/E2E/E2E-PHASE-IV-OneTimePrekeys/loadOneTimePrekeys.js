@@ -1,12 +1,12 @@
 import sodium from "libsodium-wrappers-sumo";
 
-const STORAGE_KEY = "one_time_prekeys";
+
 export async function loadOneTimePrekeyByPublicKey(
   targetPublicKey,
-  storageKey
+  storageKey,userId,deviceId
 ) {
   await sodium.ready;
-
+const STORAGE_KEY = `one_time_prekeys_${userId}_${deviceId}`;
   if (!storageKey || storageKey.length !== 32) {
     throw new Error("Invalid storage key");
   }

@@ -1,5 +1,5 @@
 import sodium from "libsodium-wrappers-sumo";
-
+import { fetchKeyBundlename } from "../../api/Alice_Bob.js";
 import { loadIdentity } from "../E2E-PHASE-II/loadIdentity.js";
 import { loadRatchetState } from "../PersistFullRatchetState-VII/loadRatchetState.js";
 import { aliceSend } from "../E2E-PHASE-VII/aliceSend.js";
@@ -11,10 +11,10 @@ import { loadSignedPrekey } from "../E2E-PHASE-III-30DAYS-REPEAT/loadSignedPreke
 import { loadOneTimePrekeyByPublicKey } from "../E2E-PHASE-IV-OneTimePrekeys/loadOneTimePrekeys.js";
 import { aliceReceive } from "../E2E-FINAL/aliceReceive.js";
 import { persistRatchetState } from "../PersistFullRatchetState-VII/persistRatchetState.js";
-export async function sendMessage(conversationId, plaintext, storageKey) {
+export async function sendMessage(conversationId, plaintext, storageKey,userId,deviceId) {
   await sodium.ready;
 
-  let state = await loadRatchetState(storageKey);
+  let state = await loadRatchetState(conversationId, storageKey);
   console.log(state);
   let message;
 
@@ -27,13 +27,15 @@ export async function sendMessage(conversationId, plaintext, storageKey) {
     const { identityKey, signedPrekey, oneTimePrekey } =
       await fetchKeyBundlename(conversationId);
     console.log(identityKey, signedPrekey, oneTimePrekey);
-    const { privateKey ,publicKey} = await loadIdentity(storageKey);
-console.log(privateKey )
-console.log(  privateKey,
+    const { privateKey, publicKey } = await loadIdentity(storageKey,userId,deviceId);
+    console.log(privateKey);
+    console.log(
+      privateKey,
       identityKey,
       signedPrekey.public_key,
       signedPrekey.signature,
-      oneTimePrekey.public_key,)
+      oneTimePrekey.public_key,
+    );
     const statex3dh = await x3dhInitiation(
       privateKey,
       identityKey,
@@ -43,12 +45,17 @@ console.log(  privateKey,
     );
     console.log(statex3dh);
     state = await initDoubleRatchetAlice(statex3dh.RK, statex3dh.E_A);
-    console.log(statex3dh.RK, statex3dh.E_A)
+    console.log(statex3dh.RK, statex3dh.E_A);
     console.log(state);
     console.log(statex3dh.E_A);
 
-    const encrypted = await aliceSend(state, plaintext, storageKey);
-console.log(encrypted)
+    const encrypted = await aliceSend(
+      state,
+      plaintext,
+      storageKey,
+      conversationId,
+    );
+    console.log(encrypted);
     message = {
       type: "prekey",
       prekey: {
@@ -58,12 +65,17 @@ console.log(encrypted)
       },
       body: encrypted,
     };
-    console.log(message)
+    console.log(message);
   } else {
     console.log("running");
 
-console.log(state)
-    const encrypted = await aliceSend(state, plaintext, storageKey);
+    console.log(state);
+    const encrypted = await aliceSend(
+      state,
+      plaintext,
+      storageKey,
+      conversationId,
+    );
 
     message = {
       type: "message",
@@ -71,11 +83,10 @@ console.log(state)
     };
   }
 
-  await persistRatchetState(state, storageKey);
+  await persistRatchetState(conversationId, state, storageKey);
 
   return message;
 }
-
 
 export async function receiveMessage(
   conversationId,
@@ -83,28 +94,27 @@ export async function receiveMessage(
   storageKey,
 ) {
   await sodium.ready;
-
-  let state = await loadRatchetState(storageKey);
+  let state = await loadRatchetState(conversationId, storageKey,userId);
   console.log(storageKey instanceof Uint8Array);
-console.log(storageKey.length);
+  console.log(storageKey.length);
 
-  console.log( encryptedMessage.body)
+  console.log(encryptedMessage.body);
   /* -------------------------------------------- */
   /* PREKEY MESSAGE                              */
   /* -------------------------------------------- */
 
   if (encryptedMessage.type === "prekey") {
-    console.log("running")
-    const  prekey  = encryptedMessage.prekey;
-console.log(prekey)
-console.log("storageKey",storageKey)
-    const BobIdentityKeypair = await loadIdentity(storageKey);
-    const BobSignedPrekeyKeypair = await loadSignedPrekey(storageKey);
+    console.log("running");
+    const prekey = encryptedMessage.prekey;
+    console.log(prekey);
+    console.log("storageKey", storageKey);
+    const BobIdentityKeypair = await loadIdentity(storageKey,userId,deviceId);
+    const BobSignedPrekeyKeypair = await loadSignedPrekey(storageKey,userId,deviceId);
     const BobOneTimePrekeyKeypair = await loadOneTimePrekeyByPublicKey(
       prekey.oneTimePrekeyId,
-      storageKey,
+      storageKey,userId,deviceId
     );
-    console.log(BobOneTimePrekeyKeypair.privateKey,)
+    console.log(BobOneTimePrekeyKeypair.privateKey);
 
     const x3dh = await x3dhResponder(
       BobIdentityKeypair.privateKey,
@@ -113,15 +123,20 @@ console.log("storageKey",storageKey)
       prekey.identityKey,
       prekey.ephemeralKey,
     );
-console.log(x3dh)
+    console.log(x3dh);
     state = await initDoubleRatchetBob(
       x3dh.RK,
       sodium.from_base64(prekey.ephemeralKey),
     );
-    console.log("state",state)
-    const plaintext = await aliceReceive(state, encryptedMessage.body, storageKey);
+    console.log("state", state);
+    const plaintext = await aliceReceive(
+      state,
+      encryptedMessage.body,
+      storageKey,
+      conversationId,
+    );
 
-    await persistRatchetState(state,storageKey);
+    await persistRatchetState(conversationId, state, storageKey);
 
     return plaintext;
   }
@@ -134,9 +149,14 @@ console.log(x3dh)
     throw new Error("No session found");
   }
 
-  const plaintext = await aliceReceive(state, encryptedMessage.body, storageKey);
+  const plaintext = await aliceReceive(
+    state,
+    encryptedMessage.body,
+    storageKey,
+    conversationId,
+  );
 
-  await persistRatchetState(state,storageKey);
+  await persistRatchetState(conversationId, state, storageKey);
 
   return plaintext;
 }

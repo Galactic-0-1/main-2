@@ -1,13 +1,13 @@
 import sodium from "libsodium-wrappers-sumo";
 
-export async function loadSignedPrekey(storageKey) {
+export async function loadSignedPrekey(storageKey,userId,deviceId) {
   await sodium.ready;
 
   if (!storageKey) {
     throw new Error("Missing storage key");
   }
 
-  const raw = localStorage.getItem("signed_prekey");
+  const raw = localStorage.getItem(`signed_prekey_${userId}_${deviceId}`);
   if (!raw) return null;
 
   const stored = JSON.parse(raw);

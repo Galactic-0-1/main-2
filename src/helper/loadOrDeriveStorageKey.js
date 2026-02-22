@@ -1,15 +1,15 @@
 import sodium from "libsodium-wrappers-sumo";
 
-const STORAGE_META_KEY = "storage_key_meta";
-
-export async function loadOrDeriveStorageKey(passphrase) {
+export async function loadOrDeriveStorageKey(passphrase, userId) {
   await sodium.ready;
 
-  if (!passphrase) return null;
+  if (!passphrase || !userId) return null;
+
+  const STORAGE_META_KEY = `storage_key_meta_${userId}`;
 
   const metaRaw = localStorage.getItem(STORAGE_META_KEY);
 
-  // First-time device
+  // 🔹 First time for THIS USER on this device
   if (!metaRaw) {
     const salt = sodium.randombytes_buf(16);
 
@@ -24,13 +24,15 @@ export async function loadOrDeriveStorageKey(passphrase) {
 
     localStorage.setItem(
       STORAGE_META_KEY,
-      JSON.stringify({ salt: sodium.to_base64(salt) })
+      JSON.stringify({
+        salt: sodium.to_base64(salt)
+      })
     );
-console.log(storageKey);
+
     return storageKey;
   }
 
-  // Returning device
+  // 🔹 Returning user on this device
   const { salt } = JSON.parse(metaRaw);
 
   return sodium.crypto_pwhash(

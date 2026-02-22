@@ -7,26 +7,26 @@ import { signedPrekeyExpiringSoon } from "../helper/signedPrekeyExpiringSoon";
 import { oneTimePrekeysLow } from "../helper/oneTimePrekeysLow";
 import { generateOneTimePrekeys } from "../E2E/E2E-PHASE-IV-OneTimePrekeys/generateOneTimePrekeys";
 import { uploadOneTimePreKeys } from "../api/keys";
-export async function bootstrapKeys(storageKey) {
+export async function bootstrapKeys(storageKey,userId,deviceId) {
   console.log("running ok ");
   // 1️⃣ Identity key (ONCE per device)
-  if (!localStorage.getItem("identity_key_encrypted")) {
+  if (!localStorage.getItem(`identity_key_${userId}_${deviceId}`)) {
     console.log("runnig ok odne");
-    const { publicKey } = await createIdentity(storageKey);
+    const { publicKey } = await createIdentity(storageKey,userId,deviceId);
     console.log(publicKey)
     await uploadIdentityKey(publicKey);
   }
   // 2️⃣ Signed prekey (rotate)
   if (await signedPrekeyExpiringSoon()) {
-    const { privateKey } = await loadIdentity(storageKey);
+    const { privateKey } = await loadIdentity(storageKey,userId,deviceId);
     console.log(privateKey)
-    const spk = await generateSignedPrekey(privateKey, storageKey);
+    const spk = await generateSignedPrekey(privateKey, storageKey,userId,deviceId);
     console.log(spk)
     await uploadSignedPreKey(spk);
   }
     // 3️⃣ One-time prekeys (batch)
   if (await oneTimePrekeysLow()) {
-    const publicKeys = await generateOneTimePrekeys(101, storageKey);
+    const publicKeys = await generateOneTimePrekeys(101, storageKey,userId,deviceId);
     console.log(publicKeys)
     await uploadOneTimePreKeys(publicKeys);
   }

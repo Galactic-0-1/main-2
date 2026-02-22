@@ -6,6 +6,9 @@ export function   AuthProvider({ children }) {
       const [storageKey, setStorageKey] = useState(null);
             const [emaildata, setEmaildata] = useState(null);
    const [loading, setLoading] = useState(true);
+     const [userId, setUserId] = useState(null); // ✅ ADD THIS
+   console.log(isAuthenticated)
+const [ deviceId,setdeviceId] = useState(null)
    // Check session on app load / refresh
    useEffect(()=>{
     async function checkSession() {
@@ -14,6 +17,8 @@ export function   AuthProvider({ children }) {
           credentials: "include"
         })
           if(res.ok){
+             setUserId(res.userId);
+             setdeviceId(res.deviceId)
             setIsAuthenticated(true)
         }
          else {
@@ -27,7 +32,7 @@ export function   AuthProvider({ children }) {
     checkSession()
    },[])
  return (
-  <AuthContext.Provider value={{ isAuthenticated, setIsAuthenticated,storageKey, setStorageKey ,emaildata, setEmaildata}}>
+  <AuthContext.Provider value={{ isAuthenticated, setIsAuthenticated,storageKey, setStorageKey ,emaildata, setEmaildata,  setUserId,userId, deviceId,setdeviceId}}>
     {loading ? <SplashScreen /> : children}
   </AuthContext.Provider>
 );

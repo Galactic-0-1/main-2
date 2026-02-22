@@ -1,9 +1,9 @@
 import sodium from "libsodium-wrappers-sumo";
 
-const STORAGE_KEY = "one_time_prekeys";
-export async function generateOneTimePrekeys(count = 100, storageKey) {
-  await sodium.ready;
 
+export async function generateOneTimePrekeys(count = 100, storageKey,userId,deviceId) {
+  await sodium.ready;
+const STORAGE_KEY = `one_time_prekeys_${userId}_${deviceId}`;
   if (!(storageKey instanceof Uint8Array) || storageKey.length !== 32) {
     throw new Error("storageKey must be Uint8Array(32)");
   }

@@ -3,7 +3,7 @@ import sodium from "libsodium-wrappers-sumo";
 // runs every ~30 days
 export async function generateSignedPrekey(
   identityEd25519PrivateKey,
-  storageKey
+  storageKey,userId,deviceId
 ) {
   await sodium.ready;
 
@@ -58,7 +58,7 @@ export async function generateSignedPrekey(
   };
 
   localStorage.setItem(
-    "signed_prekey",
+    `signed_prekey_${userId}_${deviceId}`,
     JSON.stringify(localData)
   );
 

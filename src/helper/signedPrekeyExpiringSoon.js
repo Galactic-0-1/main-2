@@ -3,9 +3,10 @@ export async function signedPrekeyExpiringSoon() {
     credentials: "include",
   });
   const spk = await res.json();
+  console.log(spk)
   // No signed prekey exists → must create one
   if (!spk) return true;
-  const expiresAt = new Date(spk.expires_at);
+  const expiresAt = new Date(spk.ok.expires_at);
   //expiresAt = Date object for Feb 10, 2026, 12:00 UTC
 
   const now = new Date();

@@ -1,10 +1,10 @@
 import sodium from "libsodium-wrappers-sumo";
 
-const STORAGE_KEY = "identity_key_encrypted";
 
-export async function loadIdentity(storageKey) {
+
+export async function loadIdentity(storageKey,userId,deviceId) {
   await sodium.ready;
-
+const STORAGE_KEY = `identity_key_${userId}_${deviceId}`;
   if (!storageKey) {
     throw new Error("Missing storage key");
   }

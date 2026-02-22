@@ -83,46 +83,47 @@ const Home = () => {
   async function send(params) {
     try {
       const message = await sendMessage(
-        "f9c97753-2ae9-454d-aa9a-1dd0758baf0e",
-        "varad2",storageKey
+        "17cd5de2-4897-48e8-ab51-2c2041d43dd7",
+        "varad2",
+        storageKey,
       );
-      console.log(message)
+      console.log(message);
     } catch (err) {
       console.error("Send failed:", err);
     }
   }
-//   async function receive(params) {
-//     const v = await receiveMessage(
-//       null,
-//       {
-//         type: "prekey",
-//         prekey: {
-// ephemeralKey: '39BUCw_r8oyuET_E_JHIEtrrUk4bRyzghTgtOvWIt3A', identityKey: 'EmNSEC-HLKA86WS4DkaSFZDpzORBE68OSvxvMFEKJoA', oneTimePrekeyId: 'fvA6C51o7Ig14FMZDgjYBu6jkFPTDI26VDUie0uFmFA'
-//         },
-//         body: {
-//           body: {
-// nonce: 'AWCPZFNKFOLO82HO8GVpqw_cQJI3Oy9Z', ciphertext: 'sZ6KWmAbxnTp3LwBD_CJGa4tqB9H'
-//           },
-//           header: {
-// dh: '39BUCw_r8oyuET_E_JHIEtrrUk4bRyzghTgtOvWIt3A', n: 0
-//           },
-//         },
-//       },
-//       storageKey,
-//     );
-//     console.log(v);
-//   }
-    async function receive(params) {
+  async function receive(params) {
     const v = await receiveMessage(
-      null,
+      "bc9ec71e-03f6-4d1d-acff-9e5f3e7236ea",
+      {
+        type: "prekey",
+        prekey: {
+ephemeralKey: 'itlspRmqH57tJlhglD836DxUKEIwklNRPAy3Nc0KuDc', identityKey: 'ywWGst7Kk5dMtvo7D8dfol9eZcQZOAhVX6Nw2UuWYEQ', oneTimePrekeyId: 'Xpe2Yo0CbYzLlj1cj0OS_qcOL4YxtZHjlXq6M7mB-Ds'
+        },
+        body: {
+          body: {
+nonce: 'Um8qt2p5BX6s0rcSzDFd6nQCLawc7eRf', ciphertext: 'rmr9cCebFknnLiRVqGLKH_QOitA7tQ'
+          },
+          header: {
+dh: 'itlspRmqH57tJlhglD836DxUKEIwklNRPAy3Nc0KuDc', n: 0
+          },
+        },
+      },
+      storageKey,
+    );
+    console.log(v);
+  }
+  async function receive2(params) {
+    const v = await receiveMessage(
+      "e6adcd6d-5d23-40ab-9f73-d6ba7ac7e4b9",
       {
         type: "message",
         body: {
           body: {
-nonce: 'vhW37Br_6uYIAK3HWz7vycGkNZOQ59aj', ciphertext: 'EGUus17sIVID57cW3sGOKpWrL1nk'
+nonce: '6h6VkPUsk4AU_Qj6obTjwDySJIaQPRLk', ciphertext: 'tePctnFc72FdGU7ukezU6PXeRnVj'
           },
           header: {
-dh: 'iBeobehRZjqp-P_9Wy12BJnwppND5BTkBVqGJJ1upFo', n: 4
+dh: 'DszL7PDeg-ljtMaNqiqxWlM5COnxdBvn4FuqU-RFTQw', n: 0
           },
         },
       },
@@ -133,7 +134,7 @@ dh: 'iBeobehRZjqp-P_9Wy12BJnwppND5BTkBVqGJJ1upFo', n: 4
   return (
     <div>
       <button onClick={send}>send</button>
-      <button onClick={receive}>receive</button>
+      <button onClick={receive2}>receive</button>
     </div>
   );
 };
